@@ -358,7 +358,7 @@ class Exchange:
                 logger.warning(f"Error closing {name} ccxt session: {e.__class__.__name__} {e}")
 
     def close(self):
-        if self._exchange_ws:
+        if getattr(self, "_exchange_ws", None):
             self._exchange_ws.cleanup()
 
         try:
