@@ -316,7 +316,7 @@ class Exchange:
 
     def __getstate__(self) -> dict[str, Any]:
         state = self.__dict__.copy()
-        state["_had_ws"] = self._ws_async is not None
+        state["_had_ws"] = getattr(self, "_ws_async", None) is not None
         for attr in ("_api", "_api_async", "_ws_async", "_exchange_ws", "loop", "_loop_lock"):
             state.pop(attr, None)
         return state
@@ -372,7 +372,7 @@ class Exchange:
 
         if loop and not loop.is_closed() and not loop_running:
             self._close_async_ccxt(getattr(self, "_api_async", None), "async")
-            self._close_async_ccxt(self._ws_async, "ws")
+            self._close_async_ccxt(getattr(self, "_ws_async", None), "ws")
 
         if loop and not loop.is_closed():
             loop.close()
