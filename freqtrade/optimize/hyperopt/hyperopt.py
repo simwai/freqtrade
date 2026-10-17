@@ -55,8 +55,11 @@ class Hyperopt:
             / "hyperopt_results"
             / f"strategy_{strategy}_{time_now}.fthypt"
         )
-        self.data_pickle_file = (
-            self.config["user_data_dir"] / "hyperopt_results" / "hyperopt_tickerdata.pkl"
+        self.data_pickle_file = Path(
+            self.config.get(
+                "hyperopt_data_pickle_file",
+                str(self.config["user_data_dir"] / "hyperopt_results" / "hyperopt_tickerdata.pkl"),
+            )
         )
         self.total_epochs = config.get("epochs", 0)
 

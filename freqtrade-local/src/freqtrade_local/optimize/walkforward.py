@@ -87,8 +87,11 @@ def _run_hyperopt(
     hyperopt_config["disableparamexport"] = True
     hyperopt_config["walk_forward_run"] = True
     results_directory = work_directory / "hyperopt_results"
+    results_directory.mkdir(parents=True, exist_ok=True)
     hyperopt_config["hyperopt_results_dir"] = results_directory
     hyperopt_config["hyperopt_result_filename"] = "hyperopt.fthypt"
+    # Use window-specific data pickle file to avoid conflicts between windows
+    hyperopt_config["hyperopt_data_pickle_file"] = str(results_directory / "hyperopt_tickerdata.pkl")
 
     hyperopt = Hyperopt(hyperopt_config)
     hyperopt.start()

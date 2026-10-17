@@ -1,0 +1,1 @@
+findstr /s /i "_rpc_reload_config" freqtrade\rpc\*.py
