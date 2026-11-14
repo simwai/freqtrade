@@ -461,7 +461,12 @@ if (-not $stagedMd) {
             $batch = $setFiles[$i..($end - 1)]
             $lintArgs = @()
             if ($setConfig) { $lintArgs += @('--config', $setConfig) }
-            $lintResult = & npx markdownlint-cli @lintArgs @batch 2>&1
+            # Pinned: markdownlint-cli 0.50 stopped enforcing the style rules
+            # (MD013/MD033/MD012) even when a config sets them, so an unpinned
+            # npx silently weakens this gate. Targets have no package.json, so
+            # the hook carries its own version; bump it deliberately, together
+            # with the config.
+            $lintResult = & npx --yes markdownlint-cli@0.49.1 @lintArgs @batch 2>&1
             if ($LASTEXITCODE -ne 0) {
                 $lintFailures += ,@($batch, $lintResult)
             }
@@ -469,7 +474,7 @@ if (-not $stagedMd) {
     }
 
     if ($lintFailures) {
-        Write-Error "Markdown lint failed on staged files (auto-fix with 'npx markdownlint-cli --fix --config .markdownlint.jsonc'):"
+        Write-Error "Markdown lint failed on staged files (auto-fix with 'npx markdownlint-cli@0.49.1 --fix --config .markdownlint.jsonc'):"
         foreach ($failure in $lintFailures) {
             $failure[1] | ForEach-Object { Write-Error "  $_" }
         }
